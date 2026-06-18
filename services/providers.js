@@ -17,14 +17,13 @@ function buildPrompt(topic, category) {
         `Return ONLY a valid JSON array with exactly 4 objects. Each object MUST have these exact fields:\n` +
         `- "title": engaging title\n` +
         `- "content": 300+ words of detailed content with multiple paragraphs\n` +
-        `- "pointsToNote": 5 important bullet points separated by \\n (format: "• point 1\\n• point 2\\n...")\n` +
         `- "conclusion": concluding paragraph\n\n` +
         `Return ONLY the JSON array, nothing else:\n` +
         `[` +
-          `{"title":"...", "content":"...", "pointsToNote":"• point 1\\n• point 2\\n...", "conclusion":"..."}, ` +
-          `{"title":"...", "content":"...", "pointsToNote":"• point 1\\n• point 2\\n...", "conclusion":"..."}, ` +
-          `{"title":"...", "content":"...", "pointsToNote":"• point 1\\n• point 2\\n...", "conclusion":"..."}, ` +
-          `{"title":"...", "content":"...", "pointsToNote":"• point 1\\n• point 2\\n...", "conclusion":"..."}` +
+          `{"title":"...", "content":"...", "conclusion":"..."}, ` +
+          `{"title":"...", "content":"...", "conclusion":"..."}, ` +
+          `{"title":"...", "content":"...", "conclusion":"..."}, ` +
+          `{"title":"...", "content":"...", "conclusion":"..."}` +
         `]`
     
   );
@@ -82,7 +81,6 @@ function parseStructuredResponse(rawText) {
       const parsed = JSON.parse(arrayMatch[0]);
       if (Array.isArray(parsed) && parsed.length) {
         console.log("SUCCESS: Parsed JSON array with", parsed.length, "items");
-        console.log(" First item has pointsToNote:", !!parsed[0].pointsToNote);
         return parsed.map(normalizeItem);
       }
     } catch (e) {
@@ -123,7 +121,7 @@ function normalizeItem(item) {
   return {
     title: String(item?.title ?? '').trim(),
     content: String(item?.content ?? '').trim(),
-    pointsToNote: "• First important point about the topic\n• Second key insight mentioned\n• Third relevant information\n• Fourth critical detail\n• Fifth significant takeaway",
+    
     conclusion: String(item?.conclusion ?? '').trim()
   };
 }
@@ -158,7 +156,6 @@ function extractItemsFromMarkdown(text) {
 function extractSingleFromMarkdown(text) {
   let title = '';
   let content = text;
-  let pointsToNote = '• First important point about the topic\n• Second key insight mentioned\n• Third relevant information\n• Fourth critical detail\n• Fifth significant takeaway';
   let conclusion = '';
 
   // Find the title — look for "**Title:** ..." or "## Heading" at the top
@@ -168,12 +165,7 @@ function extractSingleFromMarkdown(text) {
     content = content.replace(titleMatch[0], '').trim();
   }
 
-  // Find points to note — look for "**Points to Note**" or "**Points To Note**"
-  const pointsMatch = content.match(/\*\*Points\s*[Tt]o\s*Note\*\*:?\s*([\s\S]+?)(?=\*\*Conclusion\*\*|$)/i);
-  if (pointsMatch) {
-    pointsToNote = pointsMatch[1].trim();
-    content = content.replace(pointsMatch[0], '').trim();
-  }
+  
 
   // Find the conclusion — look for "**Conclusion**" and grab everything after it
   const conclusionMatch = content.match(/\*\*Conclusion\*\*:?\s*([\s\S]+?)$/i);
@@ -182,7 +174,7 @@ function extractSingleFromMarkdown(text) {
     content = content.slice(0, conclusionMatch.index).trim();
   }
 
-  return { title, content, pointsToNote, conclusion };
+  return { title, content, conclusion };
 
 }
 
